@@ -12,7 +12,7 @@ from rawlake.metadata.repository import Repository
 from rawlake.services.checksum_service import ChecksumService
 from rawlake.services.versioning_service import VersioningService
 from rawlake.storage.base import StorageBackend
-from rawlake.storage.local import LocalStorageBackend
+from rawlake.storage.factory import get_storage_backend
 
 
 @dataclass
@@ -36,7 +36,7 @@ class IngestionService:
         self,
         storage_backend: StorageBackend | None = None,
     ):
-        self._storage = storage_backend or LocalStorageBackend()
+        self._storage = storage_backend or get_storage_backend()
         self._checksum = ChecksumService()
         self._versioning = VersioningService()
 
@@ -193,9 +193,7 @@ class IngestionService:
             "created_at": datetime.utcnow().isoformat(),
         }
 
-        metadata_path = f"{storage_path}.metadata.json"
-        with open(metadata_path, "w") as f:
-            json.dump(metadata, f, indent=2)
+        self._storage.write_text(f"{storage_path}.metadata.json", json.dumps(metadata, indent=2))
 
 
 def register_archivo(

@@ -20,6 +20,9 @@ class LocalStorageBackend(StorageBackend):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source_path, destination_path)
 
+    def write_text(self, path: str, text: str) -> None:
+        Path(path).write_text(text, encoding="utf-8")
+
     def exists(self, path: str) -> bool:
         return Path(path).exists()
 
