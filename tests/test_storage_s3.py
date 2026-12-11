@@ -5,6 +5,7 @@ from datetime import datetime
 
 import boto3
 import pytest
+from boto3.exceptions import S3UploadFailedError
 from moto import mock_aws
 
 from rawlake.core.exceptions import ConfigurationError, StorageError
@@ -57,6 +58,19 @@ class TestS3Store:
         backend = S3StorageBackend(bucket="missing", client=s3)
 
         with pytest.raises(StorageError):
+            backend.store(str(src), "k/a.csv")
+
+    def test_upload_failure_raises_storage_error(self, s3, tmp_path, monkeypatch):
+        src = tmp_path / "a.csv"
+        src.write_text("hello")
+
+        def deny(*_args, **_kwargs):
+            raise S3UploadFailedError("Access Denied")
+
+        monkeypatch.setattr(s3, "upload_file", deny)
+        backend = S3StorageBackend(bucket=BUCKET, client=s3)
+
+        with pytest.raises(StorageError, match="Upload failed"):
             backend.store(str(src), "k/a.csv")
 
 

@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any
 
 import boto3
+from boto3.exceptions import S3UploadFailedError
 from botocore.exceptions import BotoCoreError, ClientError
 
 from rawlake.core.exceptions import StorageError
@@ -47,7 +48,7 @@ class S3StorageBackend(StorageBackend):
             )
         try:
             self._client.upload_file(source_path, self._bucket, destination_path)
-        except (BotoCoreError, ClientError) as exc:
+        except (BotoCoreError, ClientError, S3UploadFailedError) as exc:
             raise StorageError(f"Upload failed for {destination_path}: {exc}") from exc
 
     def write_text(self, path: str, text: str) -> None:

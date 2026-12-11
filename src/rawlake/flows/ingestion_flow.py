@@ -159,8 +159,9 @@ def run_ingestion(
     prefect_logger = get_run_logger()
     prefect_logger.info(f"Starting ingestion for dataset: {dataset_key} (dry_run={dry_run})")
 
-    storage_root = task_ensure_storage_root()
-    prefect_logger.info(f"Storage root ready: {storage_root}")
+    if config.RAWLAKE_STORAGE_BACKEND == "local":
+        storage_root = task_ensure_storage_root()
+        prefect_logger.info(f"Storage root ready: {storage_root}")
 
     manifest = task_load_manifest(dataset_key)
     prefect_logger.info(f"Manifest loaded: {manifest.dataset_key}")
