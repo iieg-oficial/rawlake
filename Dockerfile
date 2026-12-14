@@ -6,6 +6,6 @@ COPY pyproject.toml ./
 COPY src ./src
 COPY configs ./configs
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[prefect]"
 
 ENV PYTHONUNBUFFERED=1

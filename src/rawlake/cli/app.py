@@ -5,7 +5,6 @@ from pathlib import Path
 import click
 
 from rawlake.core.database import get_db_session
-from rawlake.flows.ingestion_flow import run_ingestion
 from rawlake.manifests.loader import load_all_manifests
 from rawlake.metadata.models import IngestionMode, TriggerType
 from rawlake.metadata.repository import Repository
@@ -171,6 +170,14 @@ def flows():
 )
 def ingest_run(dataset, period, dry_run):
     """Run ingestion for a dataset using its manifest."""
+    try:
+        from rawlake.flows.ingestion_flow import run_ingestion
+    except ModuleNotFoundError as e:
+        if e.name != "prefect":
+            raise
+        raise click.ClickException(
+            "Prefect is not installed. Install the extra: pip install 'rawlake[prefect]'"
+        ) from e
     try:
         result = run_ingestion(
             dataset_key=dataset,

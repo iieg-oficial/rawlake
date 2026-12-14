@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "Data lake system for raw asset management"
 requires-python = ">=3.11"
 dependencies = [
-    "prefect>=3.0.0",
     "sqlalchemy>=2.0.0",
     "alembic>=1.13.0",
     "psycopg2-binary>=2.9.0",
@@ -14,13 +13,17 @@ dependencies = [
     "requests>=2.31.0",
     "click>=8.0.0",
     "python-dotenv>=1.2.2",
-    "pytest>=9.0.3",
 ]
+
+[project.optional-dependencies]
+prefect = ["prefect>=3.0.0"]
 
 [dependency-groups]
 dev = [
     "erdalchemy>=0.5.0",
     "pre-commit>=4.0.0",
+    "pytest>=9.0.3",
+    "rawlake[prefect]",
     "ruff>=0.15.20",
 ]
 
