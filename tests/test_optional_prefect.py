@@ -20,3 +20,16 @@ def test_ingest_run_without_prefect_explains_extra():
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.returncode != 0
     assert "rawlake[prefect]" in result.stderr
+
+
+def test_ingest_run_other_missing_module_is_not_blamed_on_prefect():
+    code = (
+        "import sys\n"
+        "sys.modules['rawlake.flows.ingestion_flow'] = None\n"
+        "from rawlake.cli.app import cli\n"
+        "cli(['ingest', 'run', '--dataset', 'x'])\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "ModuleNotFoundError" in result.stderr
+    assert "rawlake[prefect]" not in result.stderr
