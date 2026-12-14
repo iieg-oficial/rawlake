@@ -173,7 +173,7 @@ def ingest_run(dataset, period, dry_run):
     try:
         from rawlake.flows.ingestion_flow import run_ingestion
     except ModuleNotFoundError as e:
-        if (e.name or "").split(".")[0] != "prefect":
+        if e.name != "prefect":
             raise
         raise click.ClickException(
             "Prefect is not installed. Install the extra: pip install 'rawlake[prefect]'"
