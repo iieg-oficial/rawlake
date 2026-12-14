@@ -197,6 +197,10 @@ See [`docs/just.md`](docs/just.md) for the installation guide and the full
 command reference.
 
 ## Prefect
+Prefect is an optional extra: `pip install 'rawlake[prefect]'`. The core
+(`IngestionService`, storage, CLI without `ingest run`) works without it;
+`uv sync` installs it for development and the Docker image includes it.
+
 Prefect runs as part of the local Compose stack. `prefect-server` provides the
 API and UI, `prefect-worker` executes flows from the `rawlake-worker` process
 pool, and the one-shot `prefect-deploy` service publishes the deployments. They

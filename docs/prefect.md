@@ -1,5 +1,10 @@
 # Prefect local con Docker Compose
 
+Prefect es un extra opcional: `pip install 'rawlake[prefect]'`. Sin él
+funcionan `IngestionService`, el almacenamiento y la CLI excepto
+`rawlake ingest run`. `uv sync` lo instala para desarrollo y la imagen de
+Docker lo incluye.
+
 ## Configuración
 
 Antes de iniciar los servicios, cree el archivo de configuración local y ajuste
