@@ -2,12 +2,12 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${RAWLAKE_DB_USER}
+      POSTGRES_PASSWORD: ${RAWLAKE_DB_PASSWORD}
+      POSTGRES_DB: ${RAWLAKE_DB_NAME}
       PREFECT_DB_NAME: ${PREFECT_DB_NAME}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${RAWLAKE_DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/init-prefect-db.sh:/docker-entrypoint-initdb.d/init-prefect-db.sh:ro
@@ -23,7 +23,7 @@ services:
     command: prefect server start --host 0.0.0.0
     env_file: .env
     environment:
-      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@postgres:5432/${PREFECT_DB_NAME}
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://${RAWLAKE_DB_USER}:${RAWLAKE_DB_PASSWORD}@postgres:5432/${PREFECT_DB_NAME}
       PREFECT_SERVER_API_HOST: 0.0.0.0
       PREFECT_SERVER_UI_API_URL: ${PREFECT_SERVER_UI_API_URL}
     depends_on:
@@ -53,10 +53,10 @@ services:
     env_file: .env
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
-      # DB_PORT in .env is the port published on the host; inside the network
+      # RAWLAKE_DB_PORT in .env is the port published on the host; inside the network
       # Postgres always listens on 5432.
-      DB_HOST: postgres
-      DB_PORT: "5432"
+      RAWLAKE_DB_HOST: postgres
+      RAWLAKE_DB_PORT: "5432"
       RAWLAKE_CONFIGS_DIR: /app/configs
     depends_on:
       prefect-server:
@@ -72,10 +72,10 @@ services:
     env_file: .env
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
-      # DB_PORT in .env is the port published on the host; inside the network
+      # RAWLAKE_DB_PORT in .env is the port published on the host; inside the network
       # Postgres always listens on 5432.
-      DB_HOST: postgres
-      DB_PORT: "5432"
+      RAWLAKE_DB_HOST: postgres
+      RAWLAKE_DB_PORT: "5432"
       RAWLAKE_CONFIGS_DIR: /app/configs
       # RAWLAKE_LOCAL_ROOT in .env is the host path bound below; inside the
       # container the storage root is always /mnt/datalake.

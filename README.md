@@ -251,10 +251,10 @@ The `run_ingestion` flow automatically ensures the `RAWLAKE_LOCAL_ROOT` director
 
 Copy `.env.example` to `.env` and configure:
 
-- `DB_USER` - PostgreSQL user
-- `DB_PASSWORD` - PostgreSQL password
-- `DB_HOST` - PostgreSQL host
-- `DB_PORT` - PostgreSQL port
-- `DB_NAME` - PostgreSQL database name
-- `LOG_LEVEL` - Logging level
+- `RAWLAKE_DB_USER` - PostgreSQL user
+- `RAWLAKE_DB_PASSWORD` - PostgreSQL password
+- `RAWLAKE_DB_HOST` - PostgreSQL host
+- `RAWLAKE_DB_PORT` - PostgreSQL port
+- `RAWLAKE_DB_NAME` - PostgreSQL database name
+- `RAWLAKE_LOG_LEVEL` - Logging level
 - `RAWLAKE_LOCAL_ROOT` - Root path for raw file storage
