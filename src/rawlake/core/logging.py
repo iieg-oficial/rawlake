@@ -1,11 +1,13 @@
 import logging
 import sys
 
+from rawlake.core.config import config
+
 
 class Logger:
     _instances: dict[str, logging.Logger] = {}
 
-    def __init__(self, name: str, level: int = logging.INFO):
+    def __init__(self, name: str, level: int | str = logging.INFO):
         self._logger = logging.getLogger(name)
         self._logger.setLevel(level)
         if not self._logger.handlers:
@@ -21,7 +23,7 @@ class Logger:
     @classmethod
     def get(cls, name: str, level: int | None = None) -> "Logger":
         if name not in cls._instances:
-            cls._instances[name] = cls(name, level or logging.INFO)
+            cls._instances[name] = cls(name, level or config.RAWLAKE_LOG_LEVEL.upper())
         return cls._instances[name]
 
     def info(self, msg: str, **kwargs) -> None:
