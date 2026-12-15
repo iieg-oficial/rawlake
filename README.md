@@ -258,3 +258,23 @@ Copy `.env.example` to `.env` and configure:
 - `RAWLAKE_DB_NAME` - PostgreSQL database name
 - `RAWLAKE_LOG_LEVEL` - Logging level
 - `RAWLAKE_LOCAL_ROOT` - Root path for raw file storage
+
+rawlake reads the `.env` at the repository root only in a source checkout.
+An installed package reads only process environment variables.
+
+### Migrating from 0.1.x
+
+Settings now carry the `RAWLAKE_` prefix. Rename the keys in every `.env`
+and deployment environment, keeping their values:
+
+| Old | New |
+|---|---|
+| `DB_USER` | `RAWLAKE_DB_USER` |
+| `DB_PASSWORD` | `RAWLAKE_DB_PASSWORD` |
+| `DB_HOST` | `RAWLAKE_DB_HOST` |
+| `DB_PORT` | `RAWLAKE_DB_PORT` |
+| `DB_NAME` | `RAWLAKE_DB_NAME` |
+| `LOG_LEVEL` | `RAWLAKE_LOG_LEVEL` |
+
+The old names have no aliases: a setting left unrenamed silently falls back
+to its default, and Docker Compose expects the new names.

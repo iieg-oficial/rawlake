@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from rawlake.core.config import Config
+from rawlake.core.config import Config, _repo_env_file
 
 
 def test_config_ignores_variables_owned_by_other_services(tmp_path: Path) -> None:
@@ -47,3 +47,24 @@ def test_env_file_in_cwd_is_not_read(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.delenv("RAWLAKE_DB_USER", raising=False)
 
     assert Config().RAWLAKE_DB_USER != "from-cwd"
+
+
+def test_repo_env_file_in_source_checkout(tmp_path: Path) -> None:
+    (tmp_path / "src" / "rawlake").mkdir(parents=True)
+
+    assert _repo_env_file(tmp_path) == tmp_path / ".env"
+
+
+def test_repo_env_file_ignored_for_installed_package(tmp_path: Path) -> None:
+    """Installed, the computed root is <env>/lib/python3.X: its .env is not ours."""
+    lib = tmp_path / "lib" / "python3.12"
+    lib.mkdir(parents=True)
+    (lib / ".env").write_text("RAWLAKE_DB_USER=unexpected\n", encoding="utf-8")
+
+    assert _repo_env_file(lib) is None
+
+
+def test_current_checkout_uses_repo_env_file() -> None:
+    root = Path(__file__).resolve().parents[1]
+
+    assert Config.model_config["env_file"] == root / ".env"

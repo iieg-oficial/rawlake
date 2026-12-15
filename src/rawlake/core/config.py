@@ -8,10 +8,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _REPO_ROOT = Path(__file__).parents[3]
 
 
+def _repo_env_file(root: Path) -> Path | None:
+    """The repo .env in a source checkout; None for an installed package."""
+    return root / ".env" if (root / "src" / "rawlake").is_dir() else None
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(
-        # Repo .env only (dev checkout); never the cwd of a project importing rawlake.
-        env_file=_REPO_ROOT / ".env",
+        # Never the cwd .env: a project importing rawlake keeps its own.
+        env_file=_repo_env_file(_REPO_ROOT),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
