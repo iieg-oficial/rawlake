@@ -21,9 +21,12 @@ class Logger:
             self._logger.addHandler(handler)
 
     @classmethod
-    def get(cls, name: str, level: int | None = None) -> "Logger":
+    def get(cls, name: str, level: int | str | None = None) -> "Logger":
         if name not in cls._instances:
-            cls._instances[name] = cls(name, level or config.RAWLAKE_LOG_LEVEL.upper())
+            # `is None`, not `or`: NOTSET (0) is a valid explicit level.
+            if level is None:
+                level = config.RAWLAKE_LOG_LEVEL.upper()
+            cls._instances[name] = cls(name, level)
         return cls._instances[name]
 
     def info(self, msg: str, **kwargs) -> None:
