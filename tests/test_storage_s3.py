@@ -8,6 +8,7 @@ import pytest
 from boto3.exceptions import S3UploadFailedError
 from moto import mock_aws
 
+from rawlake.core.config import Config
 from rawlake.core.exceptions import ConfigurationError, StorageError
 from rawlake.metadata.models import IngestionMode, TriggerType
 from rawlake.services.ingestion_service import IngestionService
@@ -152,6 +153,27 @@ class TestFactory:
 
         with pytest.raises(ConfigurationError, match="RAWLAKE_S3_BUCKET"):
             factory.get_storage_backend()
+
+    @pytest.mark.parametrize(
+        "setting",
+        [
+            "RAWLAKE_S3_ENDPOINT",
+            "RAWLAKE_S3_BUCKET",
+            "RAWLAKE_S3_ACCESS_KEY",
+            "RAWLAKE_S3_SECRET_KEY",
+        ],
+    )
+    def test_s3_whitespace_value_counts_as_missing(self, monkeypatch, setting):
+        self._s3_config(monkeypatch)
+        monkeypatch.setattr(factory.config, setting, "   ")
+
+        with pytest.raises(ConfigurationError, match=setting):
+            factory.get_storage_backend()
+
+    def test_bucket_defaults_to_rawlake_when_unset(self, monkeypatch):
+        monkeypatch.delenv("RAWLAKE_S3_BUCKET", raising=False)
+
+        assert Config(_env_file=None).RAWLAKE_S3_BUCKET == "rawlake"
 
     def test_error_names_settings_not_values(self, monkeypatch):
         self._s3_config(monkeypatch)

@@ -15,13 +15,14 @@ def get_storage_backend() -> StorageBackend:
     if name == "s3":
         # Without an endpoint boto3 targets AWS; without keys it picks up any
         # ambient credentials (AWS_*, ~/.aws, instance role). Fail instead.
+        # The bucket defaults to "rawlake" and only fails if set blank.
         required = (
             "RAWLAKE_S3_ENDPOINT",
             "RAWLAKE_S3_BUCKET",
             "RAWLAKE_S3_ACCESS_KEY",
             "RAWLAKE_S3_SECRET_KEY",
         )
-        missing = [key for key in required if not getattr(config, key)]
+        missing = [key for key in required if not (getattr(config, key) or "").strip()]
         if missing:
             raise ConfigurationError(f"RAWLAKE_STORAGE_BACKEND=s3 requires: {', '.join(missing)}")
         return S3StorageBackend(
