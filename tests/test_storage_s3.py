@@ -127,9 +127,47 @@ class TestFactory:
         assert isinstance(factory.get_storage_backend(), LocalStorageBackend)
 
     def test_s3(self, monkeypatch):
+        self._s3_config(monkeypatch)
+        assert isinstance(factory.get_storage_backend(), S3StorageBackend)
+
+    @pytest.mark.parametrize(
+        "missing",
+        [
+            "RAWLAKE_S3_ENDPOINT",
+            "RAWLAKE_S3_BUCKET",
+            "RAWLAKE_S3_ACCESS_KEY",
+            "RAWLAKE_S3_SECRET_KEY",
+        ],
+    )
+    def test_s3_requires_setting(self, monkeypatch, missing):
+        self._s3_config(monkeypatch)
+        monkeypatch.setattr(factory.config, missing, None)
+
+        with pytest.raises(ConfigurationError, match=missing):
+            factory.get_storage_backend()
+
+    def test_s3_empty_value_counts_as_missing(self, monkeypatch):
+        self._s3_config(monkeypatch)
+        monkeypatch.setattr(factory.config, "RAWLAKE_S3_BUCKET", "")
+
+        with pytest.raises(ConfigurationError, match="RAWLAKE_S3_BUCKET"):
+            factory.get_storage_backend()
+
+    def test_error_names_settings_not_values(self, monkeypatch):
+        self._s3_config(monkeypatch)
+        monkeypatch.setattr(factory.config, "RAWLAKE_S3_ENDPOINT", None)
+
+        with pytest.raises(ConfigurationError) as exc:
+            factory.get_storage_backend()
+        assert "test-secret" not in str(exc.value)
+
+    @staticmethod
+    def _s3_config(monkeypatch):
         monkeypatch.setattr(factory.config, "RAWLAKE_STORAGE_BACKEND", "s3")
         monkeypatch.setattr(factory.config, "RAWLAKE_S3_ENDPOINT", "http://localhost:8333")
-        assert isinstance(factory.get_storage_backend(), S3StorageBackend)
+        monkeypatch.setattr(factory.config, "RAWLAKE_S3_BUCKET", "rawlake")
+        monkeypatch.setattr(factory.config, "RAWLAKE_S3_ACCESS_KEY", "test-key")
+        monkeypatch.setattr(factory.config, "RAWLAKE_S3_SECRET_KEY", "test-secret")
 
     def test_unknown_raises(self, monkeypatch):
         monkeypatch.setattr(factory.config, "RAWLAKE_STORAGE_BACKEND", "ftp")
