@@ -17,6 +17,10 @@ class StorageBackend(ABC):
         """Copy a file to the storage destination."""
 
     @abstractmethod
+    def write_text(self, path: str, text: str) -> None:
+        """Write a small text file (e.g. a metadata sidecar), overwriting."""
+
+    @abstractmethod
     def exists(self, path: str) -> bool:
         """Check if a file exists at the given path."""
 

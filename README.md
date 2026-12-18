@@ -26,7 +26,7 @@ rawlake/
 │   ├── metadata/         # ORM models and repository
 │   ├── schemas/          # Pydantic schemas (ProductManifest)
 │   ├── services/         # Business logic (IngestionService)
-│   ├── storage/          # Storage abstraction (local, future: s3)
+│   ├── storage/          # Storage backends (local, s3)
 │   └── utils/            # Utilities
 ├── migrations/           # Alembic migrations
 ├── tests/                # Test suite

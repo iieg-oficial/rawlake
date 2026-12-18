@@ -24,6 +24,11 @@ class Config(BaseSettings):
     LOG_LEVEL: str = Field(default="INFO")
     RAWLAKE_LOCAL_ROOT: str = Field(default=str(_REPO_ROOT / "data"))
     RAWLAKE_CONFIGS_DIR: str = Field(default=str(_REPO_ROOT / "configs"))
+    RAWLAKE_STORAGE_BACKEND: str = Field(default="local")
+    RAWLAKE_S3_ENDPOINT: str | None = Field(default=None)
+    RAWLAKE_S3_BUCKET: str = Field(default="rawlake")
+    RAWLAKE_S3_ACCESS_KEY: str | None = Field(default=None)
+    RAWLAKE_S3_SECRET_KEY: str | None = Field(default=None)
 
     @property
     def database_url(self) -> str:
