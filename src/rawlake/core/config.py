@@ -8,20 +8,26 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _REPO_ROOT = Path(__file__).parents[3]
 
 
+def _repo_env_file(root: Path) -> Path | None:
+    """The repo .env in a source checkout; None for an installed package."""
+    return root / ".env" if (root / "src" / "rawlake").is_dir() else None
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        # Never the cwd .env: a project importing rawlake keeps its own.
+        env_file=_repo_env_file(_REPO_ROOT),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
     )
 
-    DB_USER: str = Field(default="rawlake")
-    DB_PASSWORD: str = Field(default="rawlake")
-    DB_HOST: str = Field(default="localhost")
-    DB_PORT: str = Field(default="5432")
-    DB_NAME: str = Field(default="rawlake")
-    LOG_LEVEL: str = Field(default="INFO")
+    RAWLAKE_DB_USER: str = Field(default="rawlake")
+    RAWLAKE_DB_PASSWORD: str = Field(default="rawlake")
+    RAWLAKE_DB_HOST: str = Field(default="localhost")
+    RAWLAKE_DB_PORT: str = Field(default="5432")
+    RAWLAKE_DB_NAME: str = Field(default="rawlake")
+    RAWLAKE_LOG_LEVEL: str = Field(default="INFO")
     RAWLAKE_LOCAL_ROOT: str = Field(default=str(_REPO_ROOT / "data"))
     RAWLAKE_CONFIGS_DIR: str = Field(default=str(_REPO_ROOT / "configs"))
     RAWLAKE_STORAGE_BACKEND: str = Field(default="local")
@@ -32,7 +38,10 @@ class Config(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        return f"postgresql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        return (
+            f"postgresql://{self.RAWLAKE_DB_USER}:{self.RAWLAKE_DB_PASSWORD}"
+            f"@{self.RAWLAKE_DB_HOST}:{self.RAWLAKE_DB_PORT}/{self.RAWLAKE_DB_NAME}"
+        )
 
 
 config = Config()

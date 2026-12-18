@@ -17,7 +17,7 @@ cp .env.example .env
 de tipo `process` llamado `rawlake-worker` y ejecuta `run_ingestion`.
 
 Ambos sistemas comparten la instancia de PostgreSQL pero **no** la base de
-datos: RawLake usa `DB_NAME` y Prefect usa `PREFECT_DB_NAME`. La separación es
+datos: RawLake usa `RAWLAKE_DB_NAME` y Prefect usa `PREFECT_DB_NAME`. La separación es
 obligatoria porque los dos ejecutan migraciones de Alembic sobre la tabla
 `alembic_version`, y compartirla deja al servidor de Prefect sin poder crear sus
 tablas. `scripts/init-prefect-db.sh` crea esa base al inicializar el volumen.
